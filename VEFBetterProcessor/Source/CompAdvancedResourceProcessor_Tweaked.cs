@@ -9,8 +9,6 @@ namespace VEFBetterProcessor;
 
 public class CompAdvancedResourceProcessor_Tweaked : CompAdvancedResourceProcessor
 {
-    public QualityCategory selectedQuality = QualityCategory.Normal;
-    
     public override void PostSpawnSetup(bool respawningAfterLoad)
     {
         base.PostSpawnSetup(respawningAfterLoad);
@@ -28,21 +26,35 @@ public class CompAdvancedResourceProcessor_Tweaked : CompAdvancedResourceProcess
 
     public override IEnumerable<Gizmo> CompGetGizmosExtra()
     {
-        ProcessDef currentTargetProcess = ProcessStack.Processes.FirstOrDefault()?.Def;
-        ThingDef currentTargetThing = currentTargetProcess?.results.FirstOrDefault()?.thing;
-        Command_Action command_Action = new Command_Action
+        Process currentTargetProcess = ProcessStack.Processes.FirstOrDefault();
+        ProcessDef currentTargetProcessDef = currentTargetProcess?.Def;
+        ThingDef currentTargetThing = currentTargetProcessDef?.results.FirstOrDefault()?.thing;
+        yield return new Command_Action
         {
             icon = currentTargetThing?.GetUIIconForStuff(currentTargetThing) ?? ContentFinder<Texture2D>.Get("UI/Designators/Cancel"),
             defaultIconColor = currentTargetThing?.uiIconColor ?? Color.white,
-            defaultLabel = currentTargetProcess?.results.FirstOrDefault()?.thing.LabelCap ?? "VEFBetterProcessor.None".Translate(),
-            defaultDesc = currentTargetProcess?.description ?? "VEFBetterProcessor.NoneDescription".Translate(),
+            defaultLabel = currentTargetProcessDef?.results.FirstOrDefault()?.thing.LabelCap ?? "VEFBetterProcessor.None".Translate(),
+            defaultDesc = currentTargetProcessDef?.description ?? "VEFBetterProcessor.NoneDescription".Translate(),
             action = () =>
             {
                 Find.WindowStack.Add(new FloatMenu(GizmoProcessesOptions()));
             }
         };
-        
-        yield return command_Action;
+
+        if (currentTargetProcess != null && currentTargetThing.FollowQualityThingFilter())
+        {
+            yield return new Command_Action
+            {
+                icon = ContentFinder<Texture2D>.Get($"UI/QualitySelectors/IP_Quality{currentTargetProcess.qualityToOutput.ToString()}"),
+                defaultIconColor = currentTargetThing?.uiIconColor ?? Color.white,
+                defaultLabel = currentTargetProcess.qualityToOutput.ToString(),
+                defaultDesc = currentTargetProcess.ticksOrQualityTicks.ToStringTicksToDays(),
+                action = () =>
+                {
+                    Find.WindowStack.Add(new FloatMenu(currentTargetProcess.QualitySelections));
+                }
+            };
+        }
         
         foreach (Gizmo gizmo in base.CompGetGizmosExtra())
         {
@@ -87,7 +99,7 @@ public class CompAdvancedResourceProcessor_Tweaked : CompAdvancedResourceProcess
                     {
                         ProcessStack.Delete(stackProcess);
                     }
-                    ProcessStack.AddProcess(process, parent, -1, selectedQuality);
+                    ProcessStack.AddProcess(process, parent, -1);
                 },
                  process.results[0].thing, null, false, MenuOptionPriority.Default,
                  (Rect rect) => process.DoProcessInfoWindow(i, rect),
