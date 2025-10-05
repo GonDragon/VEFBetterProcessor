@@ -1,16 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
-    <name>VEFBetterProcessor</name>
+    <name>VEF: Processor Tweaks</name>
     <author>GonDragon</author>
     <supportedVersions>
         <li>1.6</li>
     </supportedVersions>
     <packageId>GonDragon.VEFBetterProcessor</packageId>
-    <description>My Rimworld Mod</description>
+    <description>&#x3C;size=20&#x3E;Description&#x3C;/size&#x3E;
+Modifies resource processors from Vanilla Expanded Framework.
+- Removes the &#x22;Bills&#x22; interface from all VEF processors.
+- Upon construction, the processor is automatically set to repeat the first available process indefinitely.
+- Process control (changing or stopping the process) is handled via a Gizmo.
+- A separate Quality Gizmo appears for processes that produce quality items, allowing selection of the output quality.
+	</description>
+	
+	<modDependencies>
+		<li>
+		  <packageId>OskarPotocki.VanillaFactionsExpanded.Core</packageId>
+		  <displayName>Vanilla Expanded Framework</displayName>
+		  <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=2023507013</steamWorkshopUrl>
+		</li>
+	</modDependencies>
 
     <loadAfter>
-        <li>Ludeon.RimWorld</li>
-        <li>Ludeon.RimWorld.Ideology</li>
-        <li>Ludeon.RimWorld.Royalty</li>
+        <li>OskarPotocki.VFE.Classical</li>
+        <li>OskarPotocki.VFE.Medieval2</li>
+        <li>VanillaExpanded.VBrewE</li>
+		<li>talias.vfehardleatherconcrete</li>
     </loadAfter>
 </ModMetaData>

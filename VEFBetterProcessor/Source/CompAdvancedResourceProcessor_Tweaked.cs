@@ -14,7 +14,7 @@ public class CompAdvancedResourceProcessor_Tweaked : CompAdvancedResourceProcess
         base.PostSpawnSetup(respawningAfterLoad);
         
         ProcessDef firstProcesses = Props.processes
-            .Where(process => process.researchPrerequisites == null || (process.researchPrerequisites != null && Enumerable.Any(process.researchPrerequisites, p => !p.IsFinished)))
+            .Where(process => process.researchPrerequisites == null || Enumerable.Any(process.researchPrerequisites, p => p.IsFinished))
             .OrderBy(x => x.priorityInBillList).FirstOrDefault();
 
         if (firstProcesses != null)
@@ -29,11 +29,13 @@ public class CompAdvancedResourceProcessor_Tweaked : CompAdvancedResourceProcess
         Process currentTargetProcess = ProcessStack.Processes.FirstOrDefault();
         ProcessDef currentTargetProcessDef = currentTargetProcess?.Def;
         ThingDef currentTargetThing = currentTargetProcessDef?.results.FirstOrDefault()?.thing;
+        string defaultLabel = currentTargetThing?.LabelCap ?? currentTargetProcessDef?.labelOverride ?? "VEFBetterProcessor.None".Translate();
+        string iconPath = currentTargetProcessDef?.uiIconPath ?? "UI/Designators/Cancel";
         yield return new Command_Action
         {
-            icon = currentTargetThing?.GetUIIconForStuff(currentTargetThing) ?? ContentFinder<Texture2D>.Get("UI/Designators/Cancel"),
+            icon = currentTargetThing?.GetUIIconForStuff(currentTargetThing) ?? ContentFinder<Texture2D>.Get(iconPath),
             defaultIconColor = currentTargetThing?.uiIconColor ?? Color.white,
-            defaultLabel = currentTargetProcessDef?.results.FirstOrDefault()?.thing.LabelCap ?? "VEFBetterProcessor.None".Translate(),
+            defaultLabel = defaultLabel,
             defaultDesc = currentTargetProcessDef?.description ?? "VEFBetterProcessor.NoneDescription".Translate(),
             action = () =>
             {
@@ -41,7 +43,7 @@ public class CompAdvancedResourceProcessor_Tweaked : CompAdvancedResourceProcess
             }
         };
 
-        if (currentTargetProcess != null && currentTargetThing.FollowQualityThingFilter())
+        if (currentTargetProcess != null && currentTargetThing != null && currentTargetThing.FollowQualityThingFilter())
         {
             yield return new Command_Action
             {
